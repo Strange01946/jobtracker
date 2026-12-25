@@ -1,0 +1,59 @@
+.table-wrap .row-actions .analyze-action {
+  flex: 1 0 100%;
+  min-height: 34px;
+  border: 1px solid var(--table-line);
+  border-radius: 8px;
+  background: var(--table-field);
+  color: var(--forest-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.analysis-page { max-width: 1120px; margin-inline: auto; }
+.analysis-back { padding-inline: 0; color: var(--forest-2); }
+.analysis-heading { margin: 12px 0 24px; }
+.analysis-heading h1 { font: 700 clamp(28px, 4vw, 42px)/1.15 Fraunces, Georgia, serif; }
+.analysis-heading p { margin-top: 8px; color: var(--muted); overflow-wrap: anywhere; }
+
+.match-results { display: grid; gap: 16px; }
+.match-score, .match-card {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+.match-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  color: var(--forest-2);
+  background: color-mix(in srgb, var(--forest-2) 9%, var(--card));
+}
+.match-score h2, .match-card h2 { margin: 0; font-size: 18px; }
+.match-score p { margin-top: 4px; color: var(--muted); }
+.match-score > strong { font-size: clamp(30px, 5vw, 49px); line-height: 1; }
+.match-score > strong span { color: var(--muted); font-size: .46em; font-weight: 500; }
+
+.match-details { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
+.match-suggestions { grid-column: 1 / -1; }
+.match-card > p { margin-top: 12px; color: var(--muted); }
+.match-evidence { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.match-evidence li { padding: 12px; border-radius: 10px; background: var(--paper); }
+.match-evidence blockquote { margin: 4px 0 0; color: var(--muted); }
+.match-list { display: grid; gap: 8px; margin: 14px 0 0; padding-left: 20px; }
+.match-paste { display: grid; gap: 12px; max-width: 720px; }
+.match-paste label { font-weight: 700; }
+.match-paste textarea { width: 100%; resize: vertical; }
+.match-paste .primary { justify-self: start; }
+.match-loading { margin-bottom: 12px; }
+.analysis-error { margin-bottom: 12px; }
+
+@media (max-width: 600px) {
+  .table-wrap .row-actions .analyze-action { min-height: 44px; }
+  .match-details { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .analysis-heading { margin-bottom: 18px; }
+}

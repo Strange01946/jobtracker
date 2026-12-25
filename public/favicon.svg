@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tile" x1="5" y1="3" x2="60" y2="65" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#397C65"/>
+      <stop offset=".52" stop-color="#205440"/>
+      <stop offset="1" stop-color="#102F26"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="25" y1="42" x2="49" y2="27" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E7B965"/>
+      <stop offset="1" stop-color="#FFE4A2"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="19" fill="url(#tile)"/>
+  <rect x="2" y="2" width="60" height="60" rx="18" stroke="#B7E0C8" stroke-opacity=".25"/>
+  <path d="M24 21v-3a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v3" stroke="#F8F1DF" stroke-width="3" stroke-linecap="round"/>
+  <rect x="13" y="21" width="38" height="29" rx="6" fill="#F8F1DF" fill-opacity=".12" stroke="#F8F1DF" stroke-width="3"/>
+  <path d="M19 34h7m15 0h4" stroke="#F8F1DF" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="m23 42 7-7 5 4 10-11m-7 0h7v7" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

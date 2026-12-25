@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const theme = localStorage.getItem('jobtracker.theme')
+        document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
+          ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      } catch {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Job Tracker | Job Application &amp; Resume Organizer</title>
+    <meta name="description" content="Track job applications, organize resumes, filter statuses and export your job search to Excel in one simple workspace." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://jobtracker-orpin.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Job Tracker | Job Application Organizer" />
+    <meta property="og:description" content="Organize job applications, resumes and follow-ups in one simple workspace." />
+    <meta property="og:url" content="https://jobtracker-orpin.vercel.app/" />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <div id="root">
+      <main>
+        <h1>Job application tracker</h1>
+        <p>Organize your job applications, resumes and follow-ups in one simple workspace. Keep track of every step in your job search.</p>
+        <p><a href="?view=signup">Create account</a> · <a href="?view=login">Log in</a></p>
+        <h2>Tools for your job search</h2>
+        <h3>Track applications</h3>
+        <p>Keep companies, roles, dates and application statuses in one organized sheet.</p>
+        <h3>Manage your resumes</h3>
+        <p>Save up to three resumes and attach one when you add an application.</p>
+        <h3>Stay organized</h3>
+        <p>Search, filter, tag and archive applications, or export your filtered list to Excel.</p>
+        <h2>How it works</h2>
+        <p>Create an account with email or Google, add an application, and update its status and notes as you go.</p>
+        <h2>Frequently asked questions</h2>
+        <h3>Can I access my applications on another device?</h3>
+        <p>Sign in with the same account to access your saved applications and resumes.</p>
+        <noscript><p>Enable JavaScript to sign in and use your application tracker.</p></noscript>
+      </main>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

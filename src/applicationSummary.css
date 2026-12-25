@@ -1,0 +1,264 @@
+.application-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.summary-card {
+  --summary-accent: #236647;
+  --summary-bg: #edf5ed;
+  --summary-border: #cbded0;
+  --summary-wash: #d7e9da;
+  --summary-icon-bg: #d7ebdc;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 84px;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 1px solid var(--summary-border);
+  border-radius: 15px;
+  background: var(--summary-bg);
+  color: var(--ink);
+}
+.summary-card:not(.summary-month)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 70%;
+  height: 80%;
+  right: -16%;
+  bottom: -53%;
+  border-radius: 50%;
+  background: var(--summary-wash);
+  transform: rotate(-24deg);
+}
+.summary-applied {
+  --summary-accent: #17608a;
+  --summary-bg: #edf5fa;
+  --summary-border: #ccdfeb;
+  --summary-wash: #d5e7f3;
+  --summary-icon-bg: #d8eaf6;
+}
+.summary-offers {
+  --summary-accent: #7042a3;
+  --summary-bg: #f4effa;
+  --summary-border: #ddd1ec;
+  --summary-wash: #e6dcf3;
+  --summary-icon-bg: #e8dcf6;
+}
+.summary-rejected {
+  --summary-accent: #a43d39;
+  --summary-bg: #fcf0ed;
+  --summary-border: #edcfca;
+  --summary-wash: #f3dcd6;
+  --summary-icon-bg: #f5ded8;
+}
+.summary-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--summary-accent);
+  background: var(--summary-icon-bg);
+}
+.summary-icon svg { width: 22px; height: 22px; }
+.summary-value { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.summary-value strong { font-size: 25px; font-weight: 750; letter-spacing: -.04em; }
+.summary-value > span { font-size: 13px; font-weight: 650; }
+.summary-month {
+  --summary-border: var(--line);
+  --summary-bg: var(--card);
+  justify-content: center;
+  gap: 14px;
+}
+.summary-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 44px;
+  flex: 0 0 auto;
+}
+.summary-bars span {
+  display: block;
+  width: 9px;
+  border-radius: 3px 3px 1px 1px;
+  background: #37805a;
+}
+.summary-bars span.empty-bar { opacity: .25; }
+.summary-month .summary-value { gap: 1px; }
+.summary-month .summary-value small { color: var(--muted); font-size: 11px; font-weight: 600; }
+.summary-month .summary-value small span { display: block; font-weight: 500; }
+.summary-month .trend-up { color: var(--forest-2) !important; }
+.summary-month .trend-down { color: #a43d39 !important; }
+[data-theme="dark"] .summary-card {
+  --summary-bg: #263c30;
+  --summary-border: #405d4b;
+  --summary-wash: #304b39;
+  --summary-icon-bg: #355642;
+  --summary-accent: #a9d9b8;
+}
+[data-theme="dark"] .summary-applied {
+  --summary-bg: #233744;
+  --summary-border: #3b5565;
+  --summary-wash: #2b4555;
+  --summary-icon-bg: #304e60;
+  --summary-accent: #a1d4f1;
+}
+[data-theme="dark"] .summary-offers {
+  --summary-bg: #342b43;
+  --summary-border: #534361;
+  --summary-wash: #423451;
+  --summary-icon-bg: #4a385e;
+  --summary-accent: #d3b7f2;
+}
+[data-theme="dark"] .summary-rejected {
+  --summary-bg: #402d2a;
+  --summary-border: #66443e;
+  --summary-wash: #523530;
+  --summary-icon-bg: #5c3b35;
+  --summary-accent: #f1b1a6;
+}
+[data-theme="dark"] .summary-month { --summary-bg: var(--card); --summary-border: var(--line); }
+[data-theme="dark"] .summary-month .trend-down { color: #ffaaa2 !important; }
+@media (max-width: 1000px) {
+  .application-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .summary-month { grid-column: span 2; }
+}
+@media (max-width: 600px) {
+  .application-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .summary-card { min-height: 70px; padding: 10px; gap: 8px; border-radius: 12px; }
+  .summary-icon { flex-basis: 34px; width: 34px; height: 34px; }
+  .summary-icon svg { width: 19px; height: 19px; }
+  .summary-value strong { font-size: 21px; }
+  .summary-value > span { font-size: 12px; }
+  .summary-month { justify-content: flex-start; gap: 14px; }
+  .summary-month .summary-value small span { display: inline; }
+}
+
+
+/* Emphasize the month comparison while keeping the four count cards compact. */
+.application-summary > .summary-card:not(.summary-month) { align-self: center; }
+.application-summary .summary-month {
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 148px;
+  padding: 14px 16px;
+  border-color: #c8e2d0;
+  background: linear-gradient(125deg, var(--card), #f2faf2);
+}
+.application-summary .summary-month::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -8%;
+  bottom: -84%;
+  width: 70%;
+  height: 145%;
+  border-radius: 78% 0 0 0;
+  background: linear-gradient(135deg, transparent 20%, rgba(174, 239, 187, .25));
+  transform: rotate(-5deg);
+}
+.summary-month-chart {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  flex: 0 0 46%;
+  min-width: 0;
+  padding-right: 14px;
+  border-right: 2px solid #d7eadc;
+}
+.summary-month .summary-bars {
+  position: relative;
+  width: 100%;
+  height: 108px;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(4px, .55vw, 9px);
+}
+.summary-month .summary-bars::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 1px;
+  bottom: 24%;
+  border-top: 2px dashed rgba(255, 255, 255, .94);
+  pointer-events: none;
+}
+.summary-month .summary-bars span {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 8px;
+  max-width: 20px;
+  border-radius: 7px 7px 4px 4px;
+  background: linear-gradient(180deg, #79c193, #16733f);
+}
+.summary-month .summary-bars span.empty-bar { background: #a8d8b5; opacity: .7; }
+.application-summary .summary-month .summary-value {
+  flex: 1 1 0;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1.12;
+}
+.summary-month-label { font-size: clamp(17px, 1.4vw, 23px); font-weight: 720; white-space: nowrap; }
+.summary-month-count { font-size: clamp(36px, 3.1vw, 52px) !important; line-height: 1 !important; font-weight: 760 !important; }
+.summary-month .summary-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #d9f7dc;
+  color: #087438;
+  font-size: clamp(12px, 1vw, 16px);
+  font-weight: 750;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.summary-month .summary-trend svg { flex: 0 0 17px; width: 17px; height: 17px; }
+.summary-month .summary-trend.trend-down { background: #fff0ed; color: #a43d39 !important; }
+.summary-month .summary-trend.trend-neutral { background: #edf1ed; color: var(--muted) !important; }
+.summary-month .summary-last-month { color: var(--muted); font-size: clamp(12px, .95vw, 16px); white-space: nowrap; }
+[data-theme="dark"] .application-summary .summary-month {
+  border-color: #405d4b;
+  background: linear-gradient(125deg, var(--card), #1c2a20);
+}
+[data-theme="dark"] .summary-month-chart { border-color: #375442; }
+[data-theme="dark"] .summary-month .summary-trend { background: #254a32; color: #9be7ae; }
+[data-theme="dark"] .summary-month .summary-trend.trend-down { background: #402a28; color: #ffaaa2 !important; }
+[data-theme="dark"] .summary-month .summary-trend.trend-neutral { background: #303b33; color: var(--muted) !important; }
+@media (max-width: 1000px) {
+  .summary-month-chart { flex-basis: 47%; }
+  .summary-month-label { font-size: 20px; }
+  .summary-month-count { font-size: 44px !important; }
+}
+@media (max-width: 600px) {
+  .application-summary .summary-month {
+    grid-column: 1 / -1;
+    min-height: 132px;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .summary-month-chart { flex-basis: 45%; padding-right: 11px; }
+  .summary-month .summary-bars { height: 91px; }
+  .summary-month-label { font-size: 18px; }
+  .summary-month-count { font-size: 38px !important; }
+  .summary-month .summary-trend { font-size: 13px; }
+  .summary-month .summary-last-month { font-size: 12px; }
+}
+@media (min-width: 601px) {
+  .application-summary .summary-card {
+    min-height: 148px;
+    align-self: stretch;
+  }
+}
