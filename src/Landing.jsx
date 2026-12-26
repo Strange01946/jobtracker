@@ -1,7 +1,7 @@
+import { useEffect } from 'react'
 import ThemeToggle from './ThemeToggle'
 import BrandMark from './BrandMark'
-
-const currentYear = new Date().getFullYear()
+import SiteFooter from './SiteFooter'
 
 const features = [
   { title: 'Track applications', text: 'Keep company names, roles, application dates and current statuses together in one organized sheet.', icon: 'sheet' },
@@ -19,7 +19,7 @@ const steps = [
 ]
 
 const questions = [
-  ['Can I use Job Tracker on my phone?', 'Yes. The application sheet and account screens adapt to smaller screens, so you can check your progress on mobile.'],
+  ['Can I use TrackMyJob on my phone?', 'Yes. The application sheet and account screens adapt to smaller screens, so you can check your progress on mobile.'],
   ['Can I access my applications on another device?', 'Yes. Sign in with the same account on your other device to load your saved applications and resumes.'],
   ['How many resumes can I save?', 'Your resume library can hold up to three PDFs. You can select a saved resume when adding an application.'],
   ['Can I download my application list?', 'Yes. Use the Excel export option in your workspace. Your selected filters are applied to the export.'],
@@ -35,6 +35,11 @@ const featurePaths = {
 }
 
 export default function Landing({ theme, onToggleTheme, onNavigate }) {
+  useEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1))
+    section?.scrollIntoView()
+  }, [])
+
   function authLink(event, view) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -42,10 +47,10 @@ export default function Landing({ theme, onToggleTheme, onNavigate }) {
   }
 
   return (
-    <div className="landing-page">
+    <div className="landing-page" id="top">
       <header className="landing-header">
-        <a className="landing-brand" href="/" aria-label="Job Tracker home">
-          <BrandMark /><span>Job Tracker</span>
+        <a className="landing-brand" href="/" aria-label="TrackMyJob home">
+          <BrandMark wordmark />
         </a>
         <nav className="landing-nav" aria-label="Account navigation">
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
@@ -125,22 +130,12 @@ export default function Landing({ theme, onToggleTheme, onNavigate }) {
             </details>)}
           </div>
         </section>
-        <section className="landing-cta" aria-label="Get started with Job Tracker">
+        <section className="landing-cta" aria-label="Get started with TrackMyJob">
           <div><h2>Ready to organize your job search?</h2><p>Create an account and start tracking your applications.</p></div>
           <a className="landing-button" href="?view=signup" onClick={(e) => authLink(e, 'signup')}>Create account</a>
         </section>
       </main>
-      <footer className="landing-footer">
-        <div className="footer-content">
-          <div className="footer-about">
-            <a className="landing-brand" href="/"><BrandMark /> <span>Job Tracker</span></a>
-            <p>A personal workspace for keeping your job search organized.</p>
-          </div>
-          <nav aria-label="Footer explore"><h3>Explore</h3><a href="#features">Features</a><a href="#resume-analysis">Resume analysis</a><a href="#how-it-works">How it works</a><a href="#faq">FAQs</a></nav>
-          <nav aria-label="Footer account"><h3>Account</h3><a href="?view=login" onClick={(e) => authLink(e, 'login')}>Log in</a><a href="?view=signup" onClick={(e) => authLink(e, 'signup')}>Create account</a></nav>
-        </div>
-        <div className="footer-bottom"><span>© {currentYear} Job Tracker</span><a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Back to top ↑</a></div>
-      </footer>
+      <SiteFooter onAccountLink={authLink} />
     </div>
   )
 }

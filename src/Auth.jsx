@@ -121,7 +121,7 @@ export default function Auth({ theme, onToggleTheme, recovery = false, onRecover
         <div className="auth-tools"><ThemeToggle theme={theme} onToggle={onToggleTheme} /></div>
         <div className="brand auth-brand">
           <BrandMark />
-          <div><h1>Job Tracker</h1><p>Keep applications in one sheet</p></div>
+          <div><h1>TrackMyJob</h1><p>Keep applications in one sheet</p></div>
         </div>
         {(mode === 'login' || mode === 'signup') && <div className="tabs">
           <button type="button" disabled={busy} className={mode === 'login' ? 'tab active' : 'tab'} onClick={() => switchMode('login')}>Log in</button>

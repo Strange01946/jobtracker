@@ -8,10 +8,12 @@ import Landing from './Landing'
 import BrandMark from './BrandMark'
 
 const Sheet = lazy(() => import('./Sheet'))
+const landingFragments = ['#top', '#features', '#how-it-works', '#resume-analysis', '#faq']
 
 function accountView() {
   const view = new URLSearchParams(window.location.search).get('view')
-  return view === 'login' || view === 'signup' ? view : 'home'
+  if (view === 'login' || view === 'signup' || view === 'dashboard') return view
+  return landingFragments.includes(window.location.hash) ? 'explore' : 'home'
 }
 
 export default function App() {
@@ -24,6 +26,7 @@ export default function App() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light')
   const [view, setView] = useState(accountView)
   const [redirectError, setRedirectError] = useState(authRedirectError)
+  const showLanding = view === 'explore' || (view === 'home' && !user)
 
   function navigate(next, replace = false) {
     const url = new URL(window.location.href)
@@ -59,7 +62,7 @@ export default function App() {
       tag.name = 'robots'
       document.head.appendChild(tag)
     }
-    tag.content = user || view !== 'home' || redirectError ? 'noindex, follow' : 'index, follow'
+    tag.content = user || (view !== 'home' && view !== 'explore') || redirectError ? 'noindex, follow' : 'index, follow'
     return () => { if (!existing) tag.remove() }
   }, [user, view, redirectError])
 
@@ -85,12 +88,12 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
-  if (view === 'home' && !user && !recovery && !redirectError && (ready || !supabase)) {
+  if (showLanding && !recovery && !redirectError && (ready || !supabase)) {
     return <Landing theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />
   }
   if (!supabase) return (
     <main className="auth-page"><div className="auth-card">
-      <h1>Job Tracker setup</h1>
+      <h1>TrackMyJob setup</h1>
       <p>Add your Supabase URL and publishable key to <code>.env.local</code>, then restart the dev server. See README.md for setup.</p>
     </div></main>
   )
@@ -125,7 +128,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand"><BrandMark /><div><h1>Job Tracker</h1><p>Applications sheet</p></div></div>
+        <div className="brand"><BrandMark /><div><h1>TrackMyJob</h1><p>Applications sheet</p></div></div>
         <div className="header-tools">
         <ThemeToggle theme={theme} onToggle={toggleTheme} />
         <div className="user-chip">

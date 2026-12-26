@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jobtracker-orpin.vercel.app/sitemap.xml
+Sitemap: https://trackmyjob.online/sitemap.xml

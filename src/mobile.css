@@ -8,8 +8,6 @@
     padding: 12px max(18px, env(safe-area-inset-left));
     gap: 12px;
   }
-  .landing-brand { font-size: 21px; gap: 10px; }
-  .landing-header .brand-mark { width: 40px; height: 40px; flex-basis: 40px; }
   .landing-nav { width: auto; margin-left: auto; }
   .landing-nav > a { display: none; }
   .landing-nav .theme-toggle { width: 44px; height: 44px; padding: 0; justify-content: center; }
@@ -41,7 +39,7 @@
   .landing-footer { padding: 26px 18px max(16px, env(safe-area-inset-bottom)); }
   .footer-content { gap: 18px; padding-bottom: 20px; }
   .footer-content nav { gap: 4px; }
-  .footer-content nav a { display: flex; align-items: center; min-height: 36px; }
+  .footer-content nav a { display: flex; align-items: center; min-height: 44px; }
 
   .topbar { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 16px; }
   .topbar .brand-mark { width: 40px; height: 40px; flex-basis: 40px; }

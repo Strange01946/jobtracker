@@ -1,0 +1,53 @@
+.public-page-content {
+  width: min(840px, 100%);
+  flex: 1;
+  margin: 0 auto;
+  padding: clamp(28px, 6vw, 76px) var(--page-gutter);
+}
+
+.public-page-card {
+  padding: clamp(20px, 4.8vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.public-page-card h1 {
+  font: 650 clamp(32px, 6vw, 54px)/1.1 Fraunces, Georgia, serif;
+  letter-spacing: -.035em;
+}
+
+.public-page-card h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.public-page-card p,
+.public-page-card ul {
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.public-page-card h1 + p,
+.public-page-card p + p,
+.public-page-card p + ul {
+  margin-top: 12px;
+}
+
+.public-page-card ul { padding-inline-start: 22px; }
+.public-page-card li + li { margin-top: 6px; }
+
+.public-page-card section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.public-page-card a {
+  color: var(--forest-2);
+  font-weight: 600;
+  text-underline-offset: .16em;
+}
+

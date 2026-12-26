@@ -1,3 +1,7 @@
-export default function BrandMark({ className = '' }) {
-  return <img className={`brand-mark ${className}`} src="/favicon.svg" alt="" width="44" height="44" />
+export default function BrandMark({ wordmark = false }) {
+  if (wordmark) {
+    return <img className="brand-wordmark" src="/trackmyjob-logo.png" alt="TrackMyJob" width="760" height="200" />
+  }
+
+  return <img className="brand-mark" src="/trackmyjob-icon.png" alt="" width="44" height="44" />
 }

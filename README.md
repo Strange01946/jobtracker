@@ -10,15 +10,15 @@ React and Vite job tracker with Supabase email and Google login, private resume 
 4. In the project settings or Connect dialog, copy the project URL and publishable key (the legacy anon key also works). Never put a secret or service-role key in this app.
 5. Copy `.env.example` to `.env.local` and fill in those values.
 6. Under **Authentication → Sign In / Providers → Email**, turn on **Confirm email** and save.
-7. Under **Authentication → URL Configuration**, set **Site URL** to your production Vercel URL. Add that URL and your local development origin (for example `http://localhost:5173`) to **Redirect URLs**. Use the exact origins you use to open the app.
+7. Under **Authentication → URL Configuration**, set **Site URL** to `https://trackmyjob.online`. Add that origin and your local development origin (for example `http://localhost:5173`) to **Redirect URLs**. Use the exact origins you use to open the app.
 8. Keep the default confirmation and recovery email links using `{{ .ConfirmationURL }}`. Configure custom SMTP for public email delivery if needed.
 
 ## Enable Google login
 
 1. In Supabase, open **Authentication → Sign In / Providers → Google** and copy the displayed callback URL.
-2. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), configure the consent screen and create an OAuth client of type **Web application**. Add the copied Supabase callback URL to **Authorized redirect URIs**. Add your Vercel origin and local origin to **Authorized JavaScript origins**.
+2. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), configure the consent screen and create an OAuth client of type **Web application**. Add the copied Supabase callback URL to **Authorized redirect URIs**. Add your production and local origins to **Authorized JavaScript origins**.
 3. Copy the Google client ID and client secret into the Google provider settings in Supabase, enable the provider, and save. Keep the secret in Supabase only.
-4. Under **Authentication → URL Configuration**, allow the exact Vercel and localhost origins used by the app as redirect URLs. Set the production Site URL to the Vercel URL.
+4. Apply the **Site URL** and **Redirect URLs** settings from the Supabase setup above.
 5. Deploy the updated app and test **Continue with Google**. If the Google consent screen is in testing mode, add your Google account as a test user.
 
 See the [Supabase Google login guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) for details.
@@ -58,11 +58,13 @@ Vercel detects Vite and builds to `dist`. Redeploy after changing Vercel environ
 
 ## Public landing page and search indexing
 
-The public homepage includes a title, description, canonical URL and feature overview. The sitemap lists only the homepage. Account screens and signed-in views are marked `noindex` in the browser.
+The public homepage includes a title, description, canonical URL and feature overview. The sitemap lists the homepage, Help Center, Contact, Privacy Policy and Terms of Service. Account screens and signed-in views are marked `noindex` in the browser.
 
-The canonical URL, [robots.txt](public/robots.txt) and [sitemap.xml](public/sitemap.xml) currently use `https://jobtracker-orpin.vercel.app/`. If you switch to a custom domain, update these files and `index.html` before deploying.
+The canonical URL, [robots.txt](public/robots.txt) and [sitemap.xml](public/sitemap.xml) use `https://trackmyjob.online/`. If the production domain changes, update these files and `index.html` before deploying.
 
-After deploying, add the production URL as a property in [Google Search Console](https://search.google.com/search-console), verify ownership, submit `sitemap.xml` under **Sitemaps**, and use **URL inspection** to request indexing of the homepage. Google decides when to index it.
+Before switching production traffic to the apex domain, add `https://trackmyjob.online` to the Supabase redirect URLs and append it to the Render service's `ANALYSIS_ALLOWED_ORIGINS` value. Apply the Render environment change so the new origin can use Analyze.
+
+In Vercel's **Domains** settings, connect `trackmyjob.online` to **Production** and configure `www.trackmyjob.online` to redirect permanently to it. After deploying, verify that `https://trackmyjob.online/sitemap.xml` returns XML with HTTP 200. Submit that URL under **Sitemaps** in [Google Search Console](https://search.google.com/search-console) after verifying ownership of the production property.
 
 ## Old browser data
 
