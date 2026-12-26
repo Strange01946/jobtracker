@@ -33,6 +33,34 @@ function SkillList({ title, skills, emptyMessage }) {
   </section>
 }
 
+const requirementStatus = {
+  demonstrated: 'Demonstrated',
+  partial: 'Partial evidence',
+  not_evidenced: 'No evidence found',
+}
+
+function RequirementList({ title, requirements, emptyMessage }) {
+  return <section className="match-card">
+    <h2>{title}</h2>
+    {requirements.length ? <ul className="match-evidence">
+      {requirements.map(({ name, status, jd_quote, resume_quote }) => <li key={name}>
+        <div className="match-requirement-title">
+          <strong>{name}</strong>
+          <span className="match-requirement-status" data-status={status}>{requirementStatus[status]}</span>
+        </div>
+        <div className="match-requirement-source">
+          <span>Job description</span>
+          <blockquote>{jd_quote}</blockquote>
+        </div>
+        {resume_quote && <div className="match-requirement-source">
+          <span>Resume evidence</span>
+          <blockquote>{resume_quote}</blockquote>
+        </div>}
+      </li>)}
+    </ul> : <p>{emptyMessage}</p>}
+  </section>
+}
+
 const postedDateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
 
 function RecentJobs({ job }) {
@@ -65,40 +93,52 @@ function RecentJobs({ job }) {
   </section>
 }
 
+function LegacyMatchDetails({ result }) {
+  return <>
+    {Array.isArray(result.required_skills) && Array.isArray(result.nice_to_have_skills) && <>
+      <SkillList title="Required skills" skills={result.required_skills}
+        emptyMessage="The job description lists no required skills." />
+      <SkillList title="Nice-to-have skills" skills={result.nice_to_have_skills}
+        emptyMessage="The job description lists no preferred skills." />
+    </>}
+
+    <section className="match-card">
+      <h2>Evidence from your resume</h2>
+      {result.resume_evidence.length ? <ul className="match-evidence">
+        {result.resume_evidence.map(({ skill, quote }, index) => <li key={`${skill}-${index}`}>
+          <strong>{skill}</strong>
+          <blockquote>{quote}</blockquote>
+        </li>)}
+      </ul> : <p>No relevant evidence found in this resume.</p>}
+    </section>
+
+    <section className="match-card">
+      <h2>Missing skills or requirements</h2>
+      {result.missing_skills.length ? <ul className="match-list">
+        {result.missing_skills.map((skill, index) => <li key={`${skill}-${index}`}>{skill}</li>)}
+      </ul> : <p>No missing requirements identified.</p>}
+    </section>
+  </>
+}
+
 function MatchResults({ result, job }) {
+  const hasRequirements = Array.isArray(result.required_requirements) && Array.isArray(result.preferred_requirements)
   return <div className="match-results">
     <section className="match-score" aria-labelledby="match-score-heading">
       <div>
         <h2 id="match-score-heading">Resume match</h2>
-        <p>Estimated fit for this job</p>
+        <p>{hasRequirements ? 'Based on evidence for the job requirements' : 'Estimated fit for this job'}</p>
       </div>
       <strong>{result.match_score}<span> / 100</span></strong>
     </section>
 
     <div className="match-details">
-      {Array.isArray(result.required_skills) && Array.isArray(result.nice_to_have_skills) && <>
-        <SkillList title="Required skills" skills={result.required_skills}
-          emptyMessage="The job description lists no required skills." />
-        <SkillList title="Nice-to-have skills" skills={result.nice_to_have_skills}
-          emptyMessage="The job description lists no preferred skills." />
-      </>}
-
-      <section className="match-card">
-        <h2>Evidence from your resume</h2>
-        {result.resume_evidence.length ? <ul className="match-evidence">
-          {result.resume_evidence.map(({ skill, quote }, index) => <li key={`${skill}-${index}`}>
-            <strong>{skill}</strong>
-            <blockquote>{quote}</blockquote>
-          </li>)}
-        </ul> : <p>No relevant evidence found in this resume.</p>}
-      </section>
-
-      <section className="match-card">
-        <h2>Missing skills or requirements</h2>
-        {result.missing_skills.length ? <ul className="match-list">
-          {result.missing_skills.map((skill, index) => <li key={`${skill}-${index}`}>{skill}</li>)}
-        </ul> : <p>No missing requirements identified.</p>}
-      </section>
+      {hasRequirements ? <>
+        <RequirementList title="Required criteria" requirements={result.required_requirements}
+          emptyMessage="The job description lists no required criteria." />
+        <RequirementList title="Preferred criteria" requirements={result.preferred_requirements}
+          emptyMessage="The job description lists no preferred criteria." />
+      </> : <LegacyMatchDetails result={result} />}
 
       <section className="match-card match-suggestions">
         <h2>Improvement suggestions</h2>
