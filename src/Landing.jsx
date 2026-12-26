@@ -58,7 +58,7 @@ export default function Landing({ theme, onToggleTheme, onNavigate }) {
           <div className="landing-intro">
             <p className="landing-eyebrow">Your job search workspace</p>
             <h1>Job application tracker</h1>
-            <p className="landing-lead">Organize your job applications, resumes and follow-ups in one simple workspace. Keep track of every step in your job search.</p>
+            <p className="landing-lead">Track job applications, organize resumes, and see how your resume matches the job description.</p>
             <div className="landing-actions">
               <a className="landing-button" href="?view=signup" onClick={(e) => authLink(e, 'signup')}>Get started</a>
               <a className="landing-link" href="?view=login" onClick={(e) => authLink(e, 'login')}>Log in to your account</a>
@@ -90,6 +90,23 @@ export default function Landing({ theme, onToggleTheme, onNavigate }) {
             </article>)}
           </div>
         </section>
+        <section className="landing-info-section landing-analysis" id="resume-analysis" aria-labelledby="resume-analysis-title">
+          <div>
+            <h2 id="resume-analysis-title">AI resume analysis</h2>
+            <p>Compare your attached PDF resume with a job description from a link or pasted text. See which requirements your resume demonstrates, which have partial evidence, and where there are gaps.</p>
+          </div>
+          <div className="landing-preview landing-match-example">
+            <div className="preview-heading"><span>Example resume match</span><strong className="landing-match-score">75 <small>/ 100</small></strong></div>
+            <div className="preview-row">
+              <div><strong>Build REST APIs with Python</strong><small><q>Built REST APIs with Python for inventory management.</q></small></div>
+              <span className="preview-status demonstrated">Demonstrated</span>
+            </div>
+            <div className="preview-row">
+              <div><strong>Deploy services with Docker</strong><small><q>Skills: Docker.</q></small></div>
+              <span className="preview-status partial">Partial evidence</span>
+            </div>
+          </div>
+        </section>
         <section className="landing-info-section" id="how-it-works" aria-labelledby="steps-title">
           <p className="landing-eyebrow">Getting started</p>
           <h2 id="steps-title">How it works</h2>
@@ -119,7 +136,7 @@ export default function Landing({ theme, onToggleTheme, onNavigate }) {
             <a className="landing-brand" href="/"><BrandMark /> <span>Job Tracker</span></a>
             <p>A personal workspace for keeping your job search organized.</p>
           </div>
-          <nav aria-label="Footer explore"><h3>Explore</h3><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#faq">FAQs</a></nav>
+          <nav aria-label="Footer explore"><h3>Explore</h3><a href="#features">Features</a><a href="#resume-analysis">Resume analysis</a><a href="#how-it-works">How it works</a><a href="#faq">FAQs</a></nav>
           <nav aria-label="Footer account"><h3>Account</h3><a href="?view=login" onClick={(e) => authLink(e, 'login')}>Log in</a><a href="?view=signup" onClick={(e) => authLink(e, 'signup')}>Create account</a></nav>
         </div>
         <div className="footer-bottom"><span>© {currentYear} Job Tracker</span><a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Back to top ↑</a></div>

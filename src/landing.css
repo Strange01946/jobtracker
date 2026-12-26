@@ -166,11 +166,11 @@
   color: #254b83;
   background: #dce8fb;
 }
-.preview-status.interview {
+.preview-status.interview,.preview-status.partial {
   color: #71470e;
   background: #f8e5ba;
 }
-.preview-status.offer {
+.preview-status.offer,.preview-status.demonstrated {
   color: #285b37;
   background: #d8ebdc;
 }
@@ -220,6 +220,39 @@
 .landing-info-section {
   border-top: 1px solid var(--line);
   padding: clamp(32px,5vw,70px) 0;
+}
+.landing-analysis {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  align-items: center;
+  gap: clamp(24px,4vw,60px);
+}
+.landing-analysis p {
+  color: var(--muted);
+  max-width: 500px;
+}
+.landing-match-example {
+  box-shadow: none;
+}
+.landing-match-example .preview-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.landing-match-example .preview-row {
+  flex-wrap: wrap;
+}
+.landing-match-example .preview-row:last-child {
+  padding-bottom: 0;
+}
+.landing-match-score {
+  color: var(--forest-2);
+  white-space: nowrap;
+  font-size: 26px;
+}
+.landing-match-score small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
 }
 .landing-steps {
   grid-template-columns: repeat(3,minmax(0,1fr));
@@ -349,7 +382,7 @@
   .landing-button {
     padding: 8px 14px;
   }
-  .landing-hero,.landing-feature-grid,.landing-steps {
+  .landing-hero,.landing-feature-grid,.landing-analysis,.landing-steps {
     grid-template-columns: 1fr;
   }
   .landing-steps {
