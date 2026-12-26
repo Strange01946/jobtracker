@@ -8,8 +8,10 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from .auth import require_user
+from .company_reviews import ReviewSource, find_company_reviews
 from .job_description import JobDescriptionUnavailable, extract_job_description
 from .match import MatchResult, match_resume
+from .recent_jobs import RecentJob, find_recent_jobs
 from .resume import extract_resume_text
 
 
@@ -46,6 +48,15 @@ class MatchInput(AnalysisInput):
 
 class JobDescriptionInput(BaseModel):
     job_url: str = Field(min_length=1, max_length=MAX_JOB_URL_LENGTH)
+
+
+class ApplicationContextInput(BaseModel):
+    company: str = Field(min_length=1, max_length=80, pattern=r"\S")
+    role: str = Field(min_length=1, max_length=100, pattern=r"\S")
+
+
+class RecentJobsInput(ApplicationContextInput):
+    job_url: str | None = Field(default=None, max_length=MAX_JOB_URL_LENGTH)
 
 
 @app.exception_handler(RequestValidationError)
@@ -91,6 +102,8 @@ def analyze_resume_pdf(
     file: UploadFile,
     job_description: Annotated[str | None, Form(max_length=MAX_MATCH_TEXT_LENGTH)] = None,
     job_url: Annotated[str | None, Form(max_length=MAX_JOB_URL_LENGTH)] = None,
+    company: Annotated[str | None, Form()] = None,
+    role: Annotated[str | None, Form()] = None,
 ) -> MatchResult:
     description = (job_description or "").strip()
     url = (job_url or "").strip()
@@ -109,12 +122,22 @@ def analyze_resume_pdf(
             raise JobDescriptionUnavailable(
                 detail=f"The linked job description exceeds {MAX_MATCH_TEXT_LENGTH:,} characters. Paste a shorter version to continue.",
             )
-    return match_resume(text, description)
+    return match_resume(text, description, company=company, role=role)
 
 
 @analysis.post("/job-description")
 def job_description_from_url(payload: JobDescriptionInput) -> dict[str, str]:
     return {"job_description": extract_job_description(payload.job_url)}
+
+
+@analysis.post("/recent-jobs")
+def recent_jobs(payload: RecentJobsInput) -> list[RecentJob]:
+    return find_recent_jobs(payload.company.strip(), payload.role.strip(), payload.job_url)
+
+
+@analysis.post("/company-reviews")
+def company_reviews(payload: ApplicationContextInput) -> list[ReviewSource]:
+    return find_company_reviews(payload.company.strip(), payload.role.strip())
 
 
 app.include_router(analysis)

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { downloadPdf } from './cloud'
-import { submitResumeAnalysis } from './analysisApi'
+import { fetchRecentJobs, submitResumeAnalysis } from './analysisApi'
+import CompanyReviews from './CompanyReviews'
 
 const MAX_DESCRIPTION_LENGTH = 20_000
 
@@ -12,10 +13,59 @@ async function requestMatch(job, description, signal) {
     throw new Error('Could not load the attached resume. Check your connection and try again.')
   }
 
-  return submitResumeAnalysis({ pdf, fileName: job.resumeName, description, jobUrl: job.jobLink, signal })
+  return submitResumeAnalysis({
+    pdf,
+    fileName: job.resumeName,
+    description,
+    jobUrl: job.jobLink,
+    company: job.company,
+    role: job.role,
+    signal,
+  })
 }
 
-function MatchResults({ result }) {
+function SkillList({ title, skills, emptyMessage }) {
+  return <section className="match-card">
+    <h2>{title}</h2>
+    {skills.length ? <ul className="match-list">
+      {skills.map((skill, index) => <li key={`${skill}-${index}`}>{skill}</li>)}
+    </ul> : <p>{emptyMessage}</p>}
+  </section>
+}
+
+const postedDateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
+
+function RecentJobs({ job }) {
+  const [postings, setPostings] = useState(null)
+  const [unavailable, setUnavailable] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchRecentJobs(job, controller.signal).then((jobs) => {
+      if (!controller.signal.aborted) setPostings(jobs)
+    }).catch(() => {
+      if (!controller.signal.aborted) setUnavailable(true)
+    })
+    return () => controller.abort()
+  }, [job])
+
+  return <section className="match-card analysis-sources recent-jobs">
+    <h2>Recent job postings</h2>
+    {unavailable ? <p role="status">Recent postings are unavailable for this company right now.</p>
+      : !postings ? <p role="status">Checking postings from the past 30 days…</p>
+      : !postings.length ? <p>No matching postings from the past 30 days could be verified.</p>
+      : <ul>
+        {postings.map((posting) => <li key={posting.source_url}>
+          <a href={posting.source_url} target="_blank" rel="noopener noreferrer">{posting.title}</a>
+          <span>{posting.source_host} · <time dateTime={posting.posted_on}>
+            {postedDateFormat.format(new Date(posting.posted_on))}
+          </time></span>
+        </li>)}
+      </ul>}
+  </section>
+}
+
+function MatchResults({ result, job }) {
   return <div className="match-results">
     <section className="match-score" aria-labelledby="match-score-heading">
       <div>
@@ -26,6 +76,13 @@ function MatchResults({ result }) {
     </section>
 
     <div className="match-details">
+      {Array.isArray(result.required_skills) && Array.isArray(result.nice_to_have_skills) && <>
+        <SkillList title="Required skills" skills={result.required_skills}
+          emptyMessage="The job description lists no required skills." />
+        <SkillList title="Nice-to-have skills" skills={result.nice_to_have_skills}
+          emptyMessage="The job description lists no preferred skills." />
+      </>}
+
       <section className="match-card">
         <h2>Evidence from your resume</h2>
         {result.resume_evidence.length ? <ul className="match-evidence">
@@ -50,6 +107,8 @@ function MatchResults({ result }) {
         </ol>
       </section>
     </div>
+    <RecentJobs job={job} />
+    <CompanyReviews job={job} />
   </div>
 }
 
@@ -111,7 +170,7 @@ export default function ApplicationAnalysis({ job, autoStart, onBack }) {
         {attempt && <p className="match-card match-loading" role="status">{attempt.description ? 'Analyzing your resume and pasted job description…' : 'Reading the job listing and analyzing your resume…'}</p>}
         {error && <p className="error analysis-error" role="alert">{error}</p>}
 
-        {result ? <MatchResults result={result} /> : pasteMode ? <form className="match-card match-paste" onSubmit={(event) => {
+        {result ? <MatchResults result={result} job={job} /> : pasteMode ? <form className="match-card match-paste" onSubmit={(event) => {
           event.preventDefault()
           if (description.trim()) start(description.trim())
         }}>

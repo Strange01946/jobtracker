@@ -45,6 +45,10 @@
 .match-evidence li { padding: 12px; border-radius: 10px; background: var(--paper); }
 .match-evidence blockquote { margin: 4px 0 0; color: var(--muted); }
 .match-list { display: grid; gap: 8px; margin: 14px 0 0; padding-left: 20px; }
+.analysis-sources ul { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.analysis-sources li { display: grid; gap: 4px; padding: 12px; border-radius: 10px; background: var(--paper); }
+.analysis-sources a { justify-self: start; color: var(--forest-2); font-weight: 700; text-decoration: underline; }
+.analysis-sources li span { color: var(--muted); font-size: .875rem; }
 .match-paste { display: grid; gap: 12px; max-width: 720px; }
 .match-paste label { font-weight: 700; }
 .match-paste textarea { width: 100%; resize: vertical; }

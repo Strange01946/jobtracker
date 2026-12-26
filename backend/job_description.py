@@ -153,27 +153,31 @@ def job_postings(data):
                 pending.append(item["@graph"])
 
 
-def extract_job_description(job_url: str) -> str:
+def read_job_postings(job_url: str):
     markup = JobPostingMarkup()
     markup.feed(fetch_job_html(job_url))
     markup.close()
-    descriptions = set()
     for script in markup.scripts:
         try:
             data = json.loads(script)
         except (ValueError, RecursionError):
             continue
-        for posting in job_postings(data):
-            raw_description = posting.get("description")
-            if not isinstance(raw_description, str):
-                continue
-            parser = DescriptionText()
-            parser.feed(raw_description)
-            parser.close()
-            lines = (" ".join(line.split()) for line in "".join(parser.parts).splitlines())
-            description = "\n".join(line for line in lines if line)
-            if description:
-                descriptions.add(description)
+        yield from job_postings(data)
+
+
+def extract_job_description(job_url: str) -> str:
+    descriptions = set()
+    for posting in read_job_postings(job_url):
+        raw_description = posting.get("description")
+        if not isinstance(raw_description, str):
+            continue
+        parser = DescriptionText()
+        parser.feed(raw_description)
+        parser.close()
+        lines = (" ".join(line.split()) for line in "".join(parser.parts).splitlines())
+        description = "\n".join(line for line in lines if line)
+        if description:
+            descriptions.add(description)
 
     if len(descriptions) != 1:
         raise JobDescriptionUnavailable()
