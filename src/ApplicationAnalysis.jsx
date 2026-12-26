@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { downloadPdf } from './cloud'
-import { fetchRecentJobs, submitResumeAnalysis } from './analysisApi'
+import { downloadPdf, fetchApplicationAnalysis, saveApplicationAnalysis } from './cloud'
+import { fetchCompanyReviews, fetchRecentJobs, submitResumeAnalysis } from './analysisApi'
 import CompanyReviews from './CompanyReviews'
 
 const MAX_DESCRIPTION_LENGTH = 20_000
@@ -63,24 +63,11 @@ function RequirementList({ title, requirements, emptyMessage }) {
 
 const postedDateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
 
-function RecentJobs({ job }) {
-  const [postings, setPostings] = useState(null)
-  const [unavailable, setUnavailable] = useState(false)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetchRecentJobs(job, controller.signal).then((jobs) => {
-      if (!controller.signal.aborted) setPostings(jobs)
-    }).catch(() => {
-      if (!controller.signal.aborted) setUnavailable(true)
-    })
-    return () => controller.abort()
-  }, [job])
-
+function RecentJobs({ postings, loading }) {
   return <section className="match-card analysis-sources recent-jobs">
     <h2>Recent job postings</h2>
-    {unavailable ? <p role="status">Recent postings are unavailable for this company right now.</p>
-      : !postings ? <p role="status">Checking postings from the past 30 days…</p>
+    {loading ? <p role="status">Checking postings from the past 30 days…</p>
+      : !postings ? <p role="status">Recent postings were unavailable for this analysis.</p>
       : !postings.length ? <p>No matching postings from the past 30 days could be verified.</p>
       : <ul>
         {postings.map((posting) => <li key={posting.source_url}>
@@ -121,13 +108,15 @@ function LegacyMatchDetails({ result }) {
   </>
 }
 
-function MatchResults({ result, job }) {
+function MatchResults({ report, loadingSources }) {
+  const { result, analyzedAt, recentJobs, reviews } = report
   const hasRequirements = Array.isArray(result.required_requirements) && Array.isArray(result.preferred_requirements)
   return <div className="match-results">
     <section className="match-score" aria-labelledby="match-score-heading">
       <div>
         <h2 id="match-score-heading">Resume match</h2>
         <p>{hasRequirements ? 'Based on evidence for the job requirements' : 'Estimated fit for this job'}</p>
+        {analyzedAt && <p>Analyzed <time dateTime={analyzedAt}>{postedDateFormat.format(new Date(analyzedAt))}</time></p>}
       </div>
       <strong>{result.match_score}<span> / 100</span></strong>
     </section>
@@ -147,24 +136,24 @@ function MatchResults({ result, job }) {
         </ol>
       </section>
     </div>
-    <RecentJobs job={job} />
-    <CompanyReviews job={job} />
+    <RecentJobs postings={recentJobs} loading={loadingSources} />
+    <CompanyReviews reviews={reviews} loading={loadingSources} />
   </div>
 }
 
-export default function ApplicationAnalysis({ job, autoStart, onBack }) {
-  const [attempt, setAttempt] = useState(() => autoStart && job?.resumeId && job.jobLink ? { description: '' } : null)
-  const [result, setResult] = useState(null)
-  const [error, setError] = useState('')
+function AnalysisRun({ application, autoStart }) {
+  const { job, lastAnalysis } = application
+  const [attempt, setAttempt] = useState(() => autoStart && job.jobLink && !lastAnalysis ? { description: '' } : null)
+  const [report, setReport] = useState(lastAnalysis)
+  const [error, setError] = useState(null)
+  const [saveWarning, setSaveWarning] = useState(false)
   const [description, setDescription] = useState('')
-  const [pasteMode, setPasteMode] = useState(!job?.jobLink)
-  const heading = useRef(null)
+  const [pasteMode, setPasteMode] = useState(!job.jobLink)
   const pasteField = useRef(null)
 
-  useEffect(() => { heading.current?.focus() }, [])
   useEffect(() => {
-    if (pasteMode && job?.resumeId) pasteField.current?.focus()
-  }, [pasteMode, job?.resumeId])
+    if (pasteMode && !report) pasteField.current?.focus()
+  }, [pasteMode, report])
 
   useEffect(() => {
     if (!attempt) return
@@ -175,11 +164,42 @@ export default function ApplicationAnalysis({ job, autoStart, onBack }) {
         // Allow React to cancel the development-only effect before sending a request.
         await Promise.resolve()
         if (controller.signal.aborted) return
-        const response = await requestMatch(job, attempt.description, controller.signal)
-        if (!controller.signal.aborted) setResult(response)
+        const result = await requestMatch(application.job, attempt.description, controller.signal)
+        if (controller.signal.aborted) return
+
+        const partial = { id: crypto.randomUUID(), analyzedAt: new Date().toISOString(), result, recentJobs: null, reviews: null }
+        const saved = await saveApplicationAnalysis(application, partial).catch(() => null)
+        if (controller.signal.aborted) return
+        if (saved === false) {
+          const latest = await fetchApplicationAnalysis(application.job.id, controller.signal)
+          if (controller.signal.aborted) return
+          if (latest?.lastAnalysis && latest.analysisRevision === application.analysisRevision) {
+            setReport(latest.lastAnalysis)
+            return
+          }
+          setError({ message: 'This application changed during analysis. Reopen it to analyze the saved details.', reopen: true })
+          return
+        }
+
+        setSaveWarning(saved === null)
+        setReport(partial)
+        // Once the match is saved, the sources can finish saving even if the result page closes.
+        const [postings, reviews] = await Promise.allSettled([
+          fetchRecentJobs(application.job), fetchCompanyReviews(application.job),
+        ])
+        const complete = {
+          ...partial,
+          recentJobs: postings.status === 'fulfilled' ? postings.value : null,
+          reviews: reviews.status === 'fulfilled' ? reviews.value : null,
+        }
+        if (!controller.signal.aborted) setReport(complete)
+        if (!saved || complete.recentJobs || complete.reviews) {
+          const stored = await saveApplicationAnalysis(application, complete, saved ? partial.id : null).catch(() => false)
+          if (stored && !controller.signal.aborted) setSaveWarning(false)
+        }
       } catch (err) {
         if (controller.signal.aborted) return
-        setError(err.message)
+        setError(err)
         if (err.needsDescription) setPasteMode(true)
       } finally {
         if (!controller.signal.aborted) setAttempt(null)
@@ -188,40 +208,71 @@ export default function ApplicationAnalysis({ job, autoStart, onBack }) {
 
     analyze()
     return () => controller.abort()
-  }, [attempt, job])
+  }, [attempt, application])
 
   function start(nextDescription = '') {
     if (attempt) return
-    setError('')
-    setResult(null)
+    setError(null)
     setAttempt({ description: nextDescription })
   }
+
+  return <>
+    {attempt && !report && <p className="match-card match-loading" role="status">{attempt.description ? 'Analyzing your resume and pasted job description…' : 'Reading the job listing and analyzing your resume…'}</p>}
+    {error && <p className="error analysis-error" role="alert">{error.message}</p>}
+    {saveWarning && <p className="error analysis-error" role="status">This analysis could not be saved for reuse.</p>}
+
+    {error?.reopen ? null : report ? <MatchResults report={report} loadingSources={Boolean(attempt && !lastAnalysis && !report.recentJobs && !report.reviews)} />
+      : pasteMode ? <form className="match-card match-paste" onSubmit={(event) => {
+        event.preventDefault()
+        if (description.trim()) start(description.trim())
+      }}>
+        <label htmlFor="analysis-job-description">Paste job description</label>
+        <textarea id="analysis-job-description" ref={pasteField} value={description}
+          onChange={(event) => setDescription(event.target.value)} rows={8} required
+          maxLength={MAX_DESCRIPTION_LENGTH} disabled={Boolean(attempt)} />
+        <button type="submit" className="primary" disabled={Boolean(attempt) || !description.trim()}>Analyze with pasted JD</button>
+      </form> : !attempt && <button type="button" className="primary" onClick={() => start()}>
+        {error ? 'Retry analysis' : 'Analyze resume'}
+      </button>}
+  </>
+}
+
+export default function ApplicationAnalysis({ job, autoStart, onBack }) {
+  const [lookup, setLookup] = useState(null)
+  const [retry, setRetry] = useState(0)
+  const heading = useRef(null)
+  const id = job?.id
+  const application = lookup?.application
+  const displayedJob = application?.job || job
+
+  useEffect(() => { heading.current?.focus() }, [])
+  useEffect(() => {
+    if (!id) return
+    const controller = new AbortController()
+    fetchApplicationAnalysis(id, controller.signal).then((application) => {
+      if (!controller.signal.aborted) setLookup({ application })
+    }).catch(() => {
+      if (!controller.signal.aborted) setLookup({ error: true })
+    })
+    return () => controller.abort()
+  }, [id, retry])
 
   return <main className="sheet analysis-page">
     <button type="button" className="ghost analysis-back" onClick={onBack}>← Back to applications</button>
     <header className="analysis-heading">
       <h1 ref={heading} tabIndex={-1}>Application analysis</h1>
-      {job && <p>{job.company} · {job.role}</p>}
+      {displayedJob && <p>{displayedJob.company} · {displayedJob.role}</p>}
     </header>
 
-    {!job ? <p className="match-card">Application could not be found.</p>
-      : !job.resumeId ? <p className="match-card">Attach a resume to this application to analyze it.</p>
-      : <>
-        {attempt && <p className="match-card match-loading" role="status">{attempt.description ? 'Analyzing your resume and pasted job description…' : 'Reading the job listing and analyzing your resume…'}</p>}
-        {error && <p className="error analysis-error" role="alert">{error}</p>}
-
-        {result ? <MatchResults result={result} job={job} /> : pasteMode ? <form className="match-card match-paste" onSubmit={(event) => {
-          event.preventDefault()
-          if (description.trim()) start(description.trim())
-        }}>
-          <label htmlFor="analysis-job-description">Paste job description</label>
-          <textarea id="analysis-job-description" ref={pasteField} value={description}
-            onChange={(event) => setDescription(event.target.value)} rows={8} required
-            maxLength={MAX_DESCRIPTION_LENGTH} disabled={Boolean(attempt)} />
-          <button type="submit" className="primary" disabled={Boolean(attempt) || !description.trim()}>Analyze with pasted JD</button>
-        </form> : !attempt && <button type="button" className="primary" onClick={() => start()}>
-          {error ? 'Retry analysis' : 'Analyze resume'}
-        </button>}
-      </>}
+    {!id || (lookup && !lookup.error && !application) ? <p className="match-card">Application could not be found.</p>
+      : !lookup ? <p className="match-card" role="status">Checking for a saved analysis…</p>
+      : lookup.error ? <>
+        <p className="error analysis-error" role="alert">Could not load the saved application.</p>
+        <button type="button" className="primary" onClick={() => {
+          setLookup(null)
+          setRetry((count) => count + 1)
+        }}>Try again</button>
+      </> : !application.job.resumeId ? <p className="match-card">Attach a resume to this application to analyze it.</p>
+      : <AnalysisRun application={application} autoStart={autoStart} />}
   </main>
 }

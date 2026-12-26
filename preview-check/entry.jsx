@@ -1,0 +1,11 @@
+import { createRoot } from 'react-dom/client'
+import '../src/index.css'
+import '../src/features.css'
+import '../src/landing.css'
+import '../src/mobile.css'
+import '../src/workspaceViews.css'
+import '../src/applicationTable.css'
+import '../src/applicationSummary.css'
+import '../src/dashboardLayout.css'
+import Sheet from '../src/Sheet'
+createRoot(document.getElementById('root')).render(<div className="app"><Sheet userId="preview" onDirtyChange={() => {}} /></div>)

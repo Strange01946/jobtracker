@@ -44,7 +44,7 @@ export async function submitResumeAnalysis({ pdf, fileName, description, jobUrl,
 
 async function fetchAnalysisSources(path, body, signal) {
   const token = await getAnalysisToken()
-  signal.throwIfAborted()
+  signal?.throwIfAborted()
   const response = await fetch(`${apiBase}/analysis/${path}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },

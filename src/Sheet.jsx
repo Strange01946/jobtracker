@@ -284,9 +284,12 @@ export default function Sheet({ userId, onDirtyChange }) {
             setSaved((rows) => Object.fromEntries(Object.entries(rows).filter(([id]) => id !== job.id)))
             if (previous?.resumeId) await removePdf(previous.resumeId).catch(() => {})
           } else {
-            const updated = bulkUpdate(saved[job.id], action, bulkStatus)
-            await putJob(userId, updated)
-            markSaved(updated)
+            const previous = saved[job.id]
+            const updated = bulkUpdate(previous, action, bulkStatus)
+            if (JSON.stringify(previous) !== JSON.stringify(updated)) {
+              await putJob(userId, updated)
+              markSaved(updated)
+            }
           }
           completed++
         } catch {
@@ -444,6 +447,7 @@ export default function Sheet({ userId, onDirtyChange }) {
   }
 
   function saveRow(job) {
+    if (!isChanged(job)) return
     return run(async () => {
       validateJob(job)
       await putJob(userId, job)
